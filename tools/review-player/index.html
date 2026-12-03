@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確認用プレーヤー</title>
+<style>
+  :root {
+    --bg: #0f0f0f; --fg: #f1f1f1; --dim: #aaaaaa; --line: #303030; --chip: #272727; --hover: #3f3f3f;
+    --accent: #3ea6ff; --red: #ff0033; --note: #ffd54a;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #ffffff; --fg: #0f0f0f; --dim: #606060; --line: #e5e5e5; --chip: #f2f2f2; --hover: #e5e5e5; --accent: #065fd4; --note: #b07d00;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; font-size: 14px; }
+  button, select, input { font: inherit; color: inherit; }
+  a, .ts { color: var(--accent); text-decoration: none; cursor: pointer; }
+
+  .page { max-width: 1480px; margin: 0 auto; padding: 16px 16px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 1100px) { .page { grid-template-columns: minmax(0, 1fr) 400px; } }
+  .views { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  .views button { background: var(--chip); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .views button.on { background: var(--fg); color: var(--bg); }
+  .views .hint { color: var(--dim); font-size: 12px; margin-left: auto; }
+
+  /* 端末の枠 */
+  #frame { margin: 0 auto; }
+  body.portrait #frame { width: 390px; height: 844px; border: 12px solid #1c1c1c; border-radius: 44px; overflow-y: auto; background: var(--bg); }
+  body.landscape #frame { width: 844px; height: 390px; border: 12px solid #1c1c1c; border-radius: 44px; overflow: hidden; background: #000; }
+  body.portrait .below { padding: 0 12px; }
+  body.landscape .below { display: none; }
+
+  /* 動画の舞台 */
+  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; user-select: none; }
+  body.pc #stage { border-radius: 12px; }
+  body.landscape #stage { height: 100%; aspect-ratio: auto; }
+  #stage:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
+  #stage video, #stage canvas, #dm, #safe { position: absolute; }
+  #stage video { object-fit: contain; }
+  #cv { display: none; }
+  .lowq #cv { display: block; }
+  .lowq video { opacity: 0; }
+  #dm { pointer-events: none; overflow: hidden; }
+  .dmc { position: absolute; left: 0; white-space: nowrap; color: #fff; will-change: transform;
+         text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 4px #000; }
+  .dmc.note { color: var(--note); }
+  #safe { pointer-events: none; display: none; }
+  .show-safe #safe { display: block; }
+  #safe .line { position: absolute; left: 0; right: 0; border-top: 2px dashed rgba(255, 60, 60, .9); background: rgba(255, 60, 60, .12); bottom: 0; }
+  #safe .label { position: absolute; right: 8px; color: #ff6b6b; font-size: 11px; text-shadow: 0 0 3px #000; }
+
+  /* 操作バー（YouTube に近い形） */
+  #ctl { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 12px 4px; color: #fff;
+         background: linear-gradient(transparent, rgba(0, 0, 0, .65)); transition: opacity .25s; }
+  .bar-off #ctl { opacity: 0; pointer-events: none; }
+  .bar-none #ctl { display: none; }
+  #bar { position: relative; height: 16px; display: flex; align-items: center; gap: 2px; cursor: pointer; touch-action: none; }
+  .seg { position: relative; height: 3px; background: rgba(255, 255, 255, .3); transition: height .1s; }
+  #bar:hover .seg { height: 6px; }
+  .seg i { position: absolute; inset: 0 auto 0 0; background: var(--red); }
+  #tip { position: absolute; bottom: 22px; transform: translateX(-50%); background: rgba(0, 0, 0, .8); padding: 3px 8px; border-radius: 4px;
+         font-size: 12px; white-space: nowrap; display: none; pointer-events: none; text-align: center; }
+  .row { display: flex; align-items: center; gap: 6px; height: 40px; }
+  .row button { background: none; border: 0; cursor: pointer; min-width: 36px; height: 36px; border-radius: 6px; font-size: 16px; }
+  .row button:hover { background: rgba(255, 255, 255, .15); }
+  .row button.on { color: var(--accent); }
+  #vol { width: 70px; accent-color: #fff; }
+  #time { font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; }
+  #chap { font-size: 13px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .grow { flex: 1; }
+  #menu { position: absolute; right: 12px; bottom: 60px; background: rgba(28, 28, 28, .95); border-radius: 12px; padding: 8px; min-width: 260px; }
+  #menu label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 8px; font-size: 13px; }
+  #menu select { background: #333; border: 0; border-radius: 6px; padding: 3px 6px; color: #fff; }
+  #menu .sub { color: #999; font-size: 11px; padding: 0 8px 4px; }
+  body.portrait .row #vol, body.portrait #chap { display: none; }
+
+  /* 動画の下 */
+  h1 { font-size: 20px; margin: 12px 0 8px; }
+  .channel { color: var(--dim); font-size: 13px; }
+  .desc { background: var(--chip); border-radius: 12px; padding: 12px; margin-top: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .comments h2 { font-size: 18px; margin: 24px 0 12px; }
+  .cm { display: flex; gap: 12px; margin-bottom: 18px; }
+  .cm .av { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .cm .who { font-size: 12px; font-weight: 600; }
+  .cm .who span { color: var(--dim); font-weight: 400; margin-left: 6px; }
+  .cm .txt { white-space: pre-wrap; line-height: 1.6; margin-top: 2px; overflow-wrap: anywhere; }
+  .cm .likes { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  .cm .replies { margin-top: 10px; }
+
+  /* 右側 */
+  .side h3 { font-size: 16px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .side h3 .grow { flex: 1; }
+  .side h3 button, .noteform button { background: var(--chip); border: 0; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  .notes { background: var(--chip); border-radius: 12px; padding: 12px; margin-bottom: 24px; }
+  .noteform { display: flex; gap: 6px; align-items: center; }
+  .noteform .at { font-variant-numeric: tabular-nums; color: var(--note); min-width: 46px; }
+  .noteform input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .note-list { margin-top: 10px; max-height: 40vh; overflow-y: auto; }
+  .note-item { display: flex; gap: 8px; padding: 4px 2px; border-top: 1px solid var(--line); align-items: baseline; }
+  .note-item .ts { font-variant-numeric: tabular-nums; flex: none; }
+  .note-item .t { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .note-item button { background: none; border: 0; color: var(--dim); cursor: pointer; }
+  .notes .sub { color: var(--dim); font-size: 12px; margin-top: 8px; }
+  .ch { display: flex; gap: 10px; padding: 6px; border-radius: 10px; cursor: pointer; align-items: center; }
+  .ch:hover { background: var(--hover); }
+  .ch.on { background: var(--chip); outline: 1px solid var(--line); }
+  .ch img { width: 140px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; background: #000; }
+  .ch .title { font-weight: 600; line-height: 1.4; }
+  .ch .time { font-size: 12px; color: var(--accent); margin-top: 4px; }
+  .keys { color: var(--dim); font-size: 12px; line-height: 1.8; margin-top: 24px; }
+  .keys kbd { background: var(--chip); border-radius: 4px; padding: 1px 5px; font-family: inherit; }
+  .drop { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0, 0, 0, .7); color: #fff; font-size: 20px; z-index: 10; }
+  .dragging .drop { display: grid; }
+</style>
+</head>
+<body class="pc">
+<div class="page">
+  <main>
+    <div class="views" id="views">
+      <button id="choose">動画ファイルを選択</button>
+      <input id="videoFile" type="file" accept="video/*" hidden>
+      <button data-view="pc">PC</button>
+      <button data-view="portrait">スマホ縦</button>
+      <button data-view="landscape">スマホ横</button>
+      <span class="hint" id="hint"></span>
+    </div>
+    <div id="frame">
+      <div id="stage">
+        <video id="v" playsinline preload="auto"></video>
+        <canvas id="cv"></canvas>
+        <div id="safe"><div class="line"></div><div class="label"></div></div>
+        <div id="dm"></div>
+        <div id="ctl">
+          <div id="bar"><div id="tip"></div></div>
+          <div class="row">
+            <button id="play" title="再生 / 停止（K・スペース）">▶</button>
+            <button id="mute" title="ミュート（M）">🔊</button>
+            <input id="vol" type="range" min="0" max="1" step="0.05" value="1">
+            <span id="time">0:00.0 / 0:00</span>
+            <span id="chap"></span>
+            <span class="grow"></span>
+            <button id="flow" title="コメントを流す（C）">💬</button>
+            <button id="safeBtn" title="下の安全域（S）">▭</button>
+            <button id="gear" title="設定">⚙</button>
+            <button id="fs" title="全画面（F）">⛶</button>
+          </div>
+          <div id="menu" hidden>
+            <label>再生速度 <select id="speed"></select></label>
+            <label>画質 <select id="quality"></select></label>
+            <div class="sub">画質は解像度だけを下げる（圧縮のノイズは再現しない）</div>
+            <label>音声 <select id="audio">
+              <option value="stereo">ステレオ</option>
+              <option value="mono">モノラル</option>
+              <option value="phone">スマホのスピーカー風</option>
+            </select></label>
+            <label>操作バー <select id="barMode">
+              <option value="auto">自動で隠す</option>
+              <option value="always">常に表示</option>
+              <option value="none">表示しない</option>
+            </select></label>
+            <label>コメントの濃さ <select id="opacity">
+              <option value="1">100%</option><option value="0.8">80%</option><option value="0.5">50%</option>
+            </select></label>
+            <label>メモも流す <input id="flowNotes" type="checkbox"></label>
+          </div>
+        </div>
+      </div>
+      <div class="below">
+        <h1 id="title"></h1>
+        <div class="channel" id="channel"></div>
+        <div class="desc" id="desc"></div>
+        <section class="comments" id="comments"></section>
+      </div>
+    </div>
+  </main>
+  <aside class="side">
+    <div class="notes">
+      <h3>メモ <span class="grow"></span><button id="copy">コピー</button><button id="clear">全消去</button></h3>
+      <div class="noteform">
+        <span class="at" id="noteAt">—</span>
+        <input id="noteText" placeholder="N で今の時刻にメモ（Enter で追加）">
+      </div>
+      <div class="note-list" id="noteList"></div>
+      <div class="sub">コピーすると「1:12.4 内容」の形で並びます。そのまま AI に渡せます。</div>
+    </div>
+    <h3>チャプター</h3>
+    <div id="chapters"></div>
+    <div class="keys">
+      <kbd>K</kbd>/<kbd>Space</kbd> 再生　<kbd>J</kbd><kbd>L</kbd> ±10秒　<kbd>←</kbd><kbd>→</kbd> ±5秒（Shift で ±1秒）<br>
+      <kbd>,</kbd><kbd>.</kbd> 1コマ戻る・進む　<kbd>&lt;</kbd><kbd>&gt;</kbd> 速度　<kbd>0</kbd>〜<kbd>9</kbd> 位置へ<br>
+      <kbd>N</kbd> メモ　<kbd>C</kbd> コメントを流す　<kbd>S</kbd> 安全域　<kbd>H</kbd> 操作バー　<kbd>F</kbd> 全画面　<kbd>M</kbd> ミュート<br>
+      動画ファイルをこのページにドロップしても再生できる
+    </div>
+  </aside>
+</div>
+<div class="drop">動画をドロップして再生</div>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const QUALITIES = [0, 1080, 720, 480, 360, 240, 144]; // 0 は元の画質
+const DM_SECONDS = 4; // コメントが画面を横切る秒数（ニコニコと同じ）
+const TS = /(\d{1,2}):(\d{2})(?:\.(\d))?/;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const fmt = (t, digits = 1) => {
+  if (!isFinite(t) || t < 0) t = 0;
+  const p = 10 ** digits;
+  t = Math.floor(t * p) / p;
+  const m = Math.floor(t / 60);
+  const s = digits ? (t - m * 60).toFixed(digits).padStart(digits + 3, '0') : String(Math.floor(t - m * 60)).padStart(2, '0');
+  return `${m}:${s}`;
+};
+const parseTs = (s) => { const m = String(s).match(TS); return m ? +m[1] * 60 + +m[2] + (m[3] ? +m[3] / 10 : 0) : NaN; };
+
+const v = $('#v'), stage = $('#stage'), cv = $('#cv'), dm = $('#dm');
+const ctx2d = cv.getContext('2d');
+const measure = document.createElement('canvas').getContext('2d');
+const prefs = Object.assign({ view: 'pc', speed: 1, quality: 0, bar: 'auto', safe: false, flow: true, flowNotes: true, opacity: 1 },
+  store.get('review-player:prefs', {}));
+const savePrefs = () => store.set('review-player:prefs', prefs);
+
+let cfg = {}, base = location.href, chapters = [], notes = [], noteKey = '';
+let box = { x: 0, y: 0, w: 0, h: 0 }, dmItems = [], dmBase = [], dmFont = '';
+const pool = new Map();
+
+const resolve = (p) => (p ? new URL(p, base).href : '');
+const srcW = () => cfg.width || v.videoWidth || 1920;
+const srcH = () => cfg.height || v.videoHeight || 1080;
+const fps = () => cfg.fps || 30;
+
+// 時刻やURLを押せる文字列にする
+function rich(text) {
+  const frag = document.createDocumentFragment();
+  const re = /(https?:\/\/[^\s)）]+|\b\d{1,2}:\d{2}(?:\.\d)?\b)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    frag.append(text.slice(last, m.index));
+    const a = document.createElement('a');
+    a.textContent = m[0];
+    if (m[0].startsWith('http')) { a.href = m[0]; a.target = '_blank'; a.rel = 'noopener'; }
+    else { a.className = 'ts'; const t = parseTs(m[0]); a.onclick = () => seek(t, true); }
+    frag.append(a);
+    last = m.index + m[0].length;
+  }
+  frag.append(text.slice(last));
+  return frag;
+}
+
+function seek(t, play) {
+  if (!isFinite(t)) return;
+  v.currentTime = Math.max(0, Math.min(t, v.duration || t));
+  if (play) v.play();
+  if (prefs.view === 'pc') stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ---------- 配置 ----------
+function layout() {
+  const r = stage.getBoundingClientRect();
+  const k = Math.min(r.width / srcW(), r.height / srcH());
+  box = { w: srcW() * k, h: srcH() * k };
+  box.x = (r.width - box.w) / 2; box.y = (r.height - box.h) / 2;
+  for (const el of [v, cv, dm, $('#safe')]) {
+    Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+  }
+  const safe = (cfg.safeBottom ?? 130) / srcH() * box.h;
+  $('#safe .line').style.height = `${safe}px`;
+  $('#safe .label').style.bottom = `${safe + 2}px`;
+  $('#safe .label').textContent = `下 ${cfg.safeBottom ?? 130}px`;
+  buildDanmaku();
+}
+
+function setView(view) {
+  prefs.view = view; savePrefs();
+  document.body.classList.remove('pc', 'portrait', 'landscape');
+  document.body.classList.add(view);
+  for (const b of document.querySelectorAll('#views button')) b.classList.toggle('on', b.dataset.view === view);
+  requestAnimationFrame(layout);
+}
+
+// ---------- 画質 ----------
+function setQuality(q) {
+  prefs.quality = +q; savePrefs();
+  $('#quality').value = prefs.quality;
+  const low = prefs.quality && prefs.quality < srcH();
+  stage.classList.toggle('lowq', !!low);
+  if (low) { cv.height = prefs.quality; cv.width = Math.round(prefs.quality * srcW() / srcH()); }
+}
+
+// ---------- 音声 ----------
+let actx, srcNode, monoNode, hp, lp;
+function setAudio(mode) {
+  if (mode !== 'stereo' && !actx && v.currentSrc.startsWith('file:')) {
+    alert('モノラルなどの切り替えは、ブラウザの制限で file:// では使えません。README の手順でローカルサーバーから開くか、動画をドロップしてください。');
+    $('#audio').value = 'stereo';
+    return;
+  }
+  if (!actx) {
+    if (mode === 'stereo') return;
+    actx = new AudioContext();
+    srcNode = actx.createMediaElementSource(v);
+    monoNode = actx.createGain();
+    monoNode.channelCount = 1; monoNode.channelCountMode = 'explicit'; monoNode.channelInterpretation = 'speakers';
+    hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+    lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7000;
+  }
+  for (const n of [srcNode, monoNode, hp, lp]) n.disconnect();
+  if (mode === 'stereo') srcNode.connect(actx.destination);
+  else if (mode === 'mono') { srcNode.connect(monoNode); monoNode.connect(actx.destination); }
+  else { srcNode.connect(monoNode); monoNode.connect(hp); hp.connect(lp); lp.connect(actx.destination); }
+  actx.resume();
+}
+
+// ---------- 操作バー ----------
+let hideTimer = 0;
+function pokeBar() {
+  stage.classList.remove('bar-off');
+  clearTimeout(hideTimer);
+  if (prefs.bar === 'auto') {
+    hideTimer = setTimeout(() => {
+      if (!v.paused && $('#menu').hidden && !$('#ctl').matches(':hover')) stage.classList.add('bar-off');
+    }, 2500);
+  }
+}
+function setBar(mode) {
+  prefs.bar = mode; savePrefs();
+  $('#barMode').value = mode;
+  stage.classList.toggle('bar-none', mode === 'none');
+  pokeBar();
+}
+
+function buildBar() {
+  const bar = $('#bar');
+  bar.querySelectorAll('.seg').forEach((s) => s.remove());
+  const d = v.duration || 0;
+  const starts = chapters.length ? chapters.map((c) => c.t) : [0];
+  starts.forEach((t, i) => {
+    const end = i + 1 < starts.length ? starts[i + 1] : d;
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.style.flex = `${Math.max(end - t, 0.01)} 1 0`;
+    seg.dataset.t = t; seg.dataset.end = end;
+    seg.append(document.createElement('i'));
+    bar.append(seg);
+  });
+}
+function barTime(e) {
+  const r = $('#bar').getBoundingClientRect();
+  return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (v.duration || 0);
+}
+const chapterAt = (t) => { let c = null; for (const ch of chapters) if (t >= ch.t) c = ch; return c; };
+
+// ---------- 流れるコメント ----------
+function danmakuSource() {
+  const own = prefs.flowNotes ? notes.map((n) => ({ t: n.t, text: n.text, note: true })) : [];
+  return [...dmBase, ...own].sort((a, b) => a.t - b.t);
+}
+function buildDanmaku() {
+  for (const el of pool.values()) el.remove();
+  pool.clear();
+  if (!box.w) return;
+  const size = Math.max(11, box.h / 20);
+  dmFont = `700 ${size}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+  measure.font = dmFont;
+  const lineH = size * 1.3;
+  const lanes = Math.max(1, Math.floor(box.h * 0.95 / lineH));
+  const last = new Array(lanes).fill(null);
+  dmItems = danmakuSource().map((c) => {
+    const w = measure.measureText(c.text).width;
+    const speed = (box.w + w) / DM_SECONDS;
+    let lane = last.findIndex((p) => !p || (p.t + p.w / p.speed <= c.t && c.t + box.w / speed >= p.t + DM_SECONDS));
+    if (lane < 0) lane = last.reduce((best, p, i) => (p.t < last[best].t ? i : best), 0);
+    const item = { ...c, w, speed, y: box.h * 0.02 + lane * lineH };
+    last[lane] = item;
+    return item;
+  });
+}
+function renderDanmaku(now) {
+  const shown = new Set();
+  if (prefs.flow) {
+    for (let i = 0; i < dmItems.length; i++) {
+      const c = dmItems[i];
+      if (c.t > now) break;
+      if (now >= c.t + DM_SECONDS) continue;
+      shown.add(i);
+      let el = pool.get(i);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = c.note ? 'dmc note' : 'dmc';
+        el.textContent = c.text;
+        el.style.font = dmFont;
+        el.style.top = `${c.y}px`;
+        dm.append(el);
+        pool.set(i, el);
+      }
+      el.style.transform = `translateX(${box.w - (now - c.t) * c.speed}px)`;
+    }
+  }
+  for (const [i, el] of pool) if (!shown.has(i)) { el.remove(); pool.delete(i); }
+  dm.style.opacity = prefs.opacity;
+}
+
+// ---------- メモ ----------
+let noteT = null, resumeAfterNote = false;
+function startNote() {
+  noteT = v.currentTime;
+  resumeAfterNote = !v.paused;
+  v.pause();
+  $('#noteAt').textContent = fmt(noteT);
+  $('#noteText').focus();
+}
+function endNote(add) {
+  const text = $('#noteText').value.trim();
+  if (add && text) {
+    notes.push({ t: noteT ?? v.currentTime, text });
+    notes.sort((a, b) => a.t - b.t);
+    store.set(noteKey, notes);
+    renderNotes();
+    buildDanmaku();
+  }
+  $('#noteText').value = '';
+  $('#noteText').blur();
+  noteT = null;
+  $('#noteAt').textContent = '—';
+  if (resumeAfterNote) v.play();
+  resumeAfterNote = false;
+}
+function renderNotes() {
+  const list = $('#noteList');
+  list.replaceChildren();
+  notes.forEach((n, i) => {
+    const row = document.createElement('div');
+    row.className = 'note-item';
+    const ts = document.createElement('a');
+    ts.className = 'ts'; ts.textContent = fmt(n.t); ts.onclick = () => seek(n.t);
+    const t = document.createElement('span');
+    t.className = 't'; t.textContent = n.text;
+    const del = document.createElement('button');
+    del.textContent = '✕'; del.title = '削除';
+    del.onclick = () => { notes.splice(i, 1); store.set(noteKey, notes); renderNotes(); buildDanmaku(); };
+    row.append(ts, t, del);
+    list.append(row);
+  });
+}
+async function copyNotes() {
+  const head = [cfg.title, cfg.version].filter(Boolean).join(' ');
+  const text = (head ? `${head}\n\n` : '') + notes.map((n) => `${fmt(n.t)} ${n.text}`).join('\n');
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  $('#copy').textContent = 'コピーした';
+  setTimeout(() => { $('#copy').textContent = 'コピー'; }, 1500);
+}
+
+// ---------- 動画の下と右側 ----------
+function avatarColor(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return `hsl(${h} 55% 45%)`;
+}
+function commentEl(c) {
+  const el = document.createElement('div');
+  el.className = 'cm';
+  const av = document.createElement('div');
+  av.className = 'av';
+  const name = c.author || '@名無し';
+  av.textContent = name.replace(/^@/, '').slice(0, 1);
+  av.style.background = avatarColor(name);
+  const body = document.createElement('div');
+  const who = document.createElement('div');
+  who.className = 'who';
+  who.textContent = name;
+  if (c.time_ago || c.source) {
+    const s = document.createElement('span');
+    s.textContent = [c.time_ago, c.source].filter(Boolean).join('・');
+    who.append(s);
+  }
+  const txt = document.createElement('div');
+  txt.className = 'txt';
+  txt.append(rich(c.text || ''));
+  body.append(who, txt);
+  if (c.likes != null) {
+    const l = document.createElement('div');
+    l.className = 'likes'; l.textContent = `👍 ${c.likes}`;
+    body.append(l);
+  }
+  if (c.replies?.length) {
+    const r = document.createElement('div');
+    r.className = 'replies';
+    c.replies.forEach((x) => r.append(commentEl(x)));
+    body.append(r);
+  }
+  el.append(av, body);
+  return el;
+}
+function renderPage() {
+  document.title = [cfg.title, cfg.version].filter(Boolean).join(' ') || '確認用プレーヤー';
+  $('#title').textContent = cfg.title || '';
+  $('#channel').textContent = [cfg.channel, cfg.version].filter(Boolean).join('・');
+  const desc = $('#desc');
+  desc.replaceChildren();
+  if (cfg.description) desc.append(rich(cfg.description.trim()), '\n\n');
+  chapters.forEach((c) => desc.append(rich(`${fmt(c.t, 0)} ${c.title}\n`)));
+  desc.hidden = !desc.childNodes.length;
+  const sec = $('#comments');
+  sec.replaceChildren();
+  if (cfg.comments?.length) {
+    const h = document.createElement('h2');
+    h.textContent = `${cfg.comments.length} 件のコメント`;
+    sec.append(h);
+    cfg.comments.forEach((c) => sec.append(commentEl(c)));
+  }
+  const side = $('#chapters');
+  side.replaceChildren();
+  chapters.forEach((c) => {
+    const row = document.createElement('div');
+    row.className = 'ch';
+    if (cfg.thumbs) {
+      const img = document.createElement('img');
+      img.src = resolve(cfg.thumbs.replace('{mss}', fmt(c.t, 0).replace(':', '')));
+      img.alt = '';
+      img.onerror = () => img.remove();
+      row.append(img);
+    }
+    const info = document.createElement('div');
+    info.innerHTML = '<div class="title"></div><div class="time"></div>';
+    info.querySelector('.title').textContent = c.title;
+    info.querySelector('.time').textContent = fmt(c.t, 0);
+    row.append(info);
+    row.onclick = () => seek(c.t, true);
+    c.row = row;
+    side.append(row);
+  });
+}
+
+// コメントの時刻から、流れるコメントを作る
+function deriveDanmaku() {
+  const out = [];
+  for (const d of cfg.danmaku || []) out.push({ t: typeof d.t === 'number' ? d.t : parseTs(d.t), text: d.text });
+  const walk = (c) => {
+    const text = c.text || '';
+    const re = /(\d{1,2}):(\d{2})(?:\.(\d))?/g;
+    const hits = [...text.matchAll(re)];
+    hits.forEach((m, i) => {
+      const end = i + 1 < hits.length ? hits[i + 1].index : text.length;
+      let part = text.slice(m.index + m[0].length, end).split('\n')[0].trim();
+      if (!part) part = text.replace(re, '').trim().split('\n')[0];
+      if (part.length > 30) part = `${part.slice(0, 30)}…`;
+      if (part) out.push({ t: parseTs(m[0]), text: part });
+    });
+    (c.replies || []).forEach(walk);
+  };
+  (cfg.comments || []).forEach(walk);
+  return out.filter((d) => isFinite(d.t));
+}
+
+// ---------- 毎フレーム ----------
+function tick() {
+  const now = v.currentTime, d = v.duration || 0;
+  if (stage.classList.contains('lowq') && v.readyState >= 2) ctx2d.drawImage(v, 0, 0, cv.width, cv.height);
+  $('#time').textContent = `${fmt(now)} / ${fmt(d, 0)}`;
+  const ch = chapterAt(now);
+  $('#chap').textContent = ch ? `・${ch.title}` : '';
+  for (const seg of document.querySelectorAll('.seg')) {
+    const t = +seg.dataset.t, end = +seg.dataset.end;
+    seg.firstChild.style.width = `${Math.max(0, Math.min(1, (now - t) / (end - t || 1))) * 100}%`;
+  }
+  chapters.forEach((c) => c.row?.classList.toggle('on', c === ch));
+  $('#play').textContent = v.paused ? '▶' : '❚❚';
+  $('#mute').textContent = v.muted || v.volume === 0 ? '🔇' : '🔊';
+  renderDanmaku(now);
+  requestAnimationFrame(tick);
+}
+
+// ---------- 入力 ----------
+function step(dir) { v.pause(); v.currentTime = Math.max(0, v.currentTime + dir / fps()); }
+function cycleSpeed(dir) {
+  const i = Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.indexOf(v.playbackRate) + dir));
+  v.playbackRate = prefs.speed = SPEEDS[i]; savePrefs();
+  $('#speed').value = prefs.speed;
+  $('#hint').textContent = `${prefs.speed}倍速`;
+}
+const toggleFlow = () => { prefs.flow = !prefs.flow; savePrefs(); $('#flow').classList.toggle('on', prefs.flow); };
+const toggleSafe = () => { prefs.safe = !prefs.safe; savePrefs(); stage.classList.toggle('show-safe', prefs.safe); $('#safeBtn').classList.toggle('on', prefs.safe); };
+const toggleFs = () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen());
+const togglePlay = () => (v.paused ? v.play() : v.pause());
+
+function bindUi() {
+  for (const b of document.querySelectorAll('#views button[data-view]')) b.onclick = () => setView(b.dataset.view);
+  $('#choose').onclick = () => $('#videoFile').click();
+  $('#videoFile').onchange = (e) => { if (e.target.files[0]) openFile(e.target.files[0]); };
+  $('#play').onclick = togglePlay;
+  $('#mute').onclick = () => { v.muted = !v.muted; };
+  $('#vol').oninput = (e) => { v.volume = +e.target.value; v.muted = false; };
+  $('#flow').onclick = toggleFlow;
+  $('#safeBtn').onclick = toggleSafe;
+  $('#fs').onclick = toggleFs;
+  $('#gear').onclick = () => { $('#menu').hidden = !$('#menu').hidden; pokeBar(); };
+  $('#speed').innerHTML = SPEEDS.map((s) => `<option value="${s}">${s === 1 ? '標準' : s}</option>`).join('');
+  $('#quality').innerHTML = QUALITIES.map((q) => `<option value="${q}">${q ? `${q}p` : '元の画質'}</option>`).join('');
+  $('#speed').onchange = (e) => { v.playbackRate = prefs.speed = +e.target.value; savePrefs(); };
+  $('#quality').onchange = (e) => setQuality(e.target.value);
+  $('#audio').onchange = (e) => setAudio(e.target.value);
+  $('#barMode').onchange = (e) => setBar(e.target.value);
+  $('#opacity').onchange = (e) => { prefs.opacity = +e.target.value; savePrefs(); };
+  $('#flowNotes').onchange = (e) => { prefs.flowNotes = e.target.checked; savePrefs(); buildDanmaku(); };
+  $('#copy').onclick = copyNotes;
+  $('#clear').onclick = () => { if (notes.length && confirm('メモをすべて消しますか？')) { notes = []; store.set(noteKey, notes); renderNotes(); buildDanmaku(); } };
+  $('#noteText').onfocus = () => { if (noteT == null) startNote(); };
+  $('#noteText').onkeydown = (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') { e.preventDefault(); endNote(true); }
+    if (e.key === 'Escape') endNote(false);
+  };
+
+  const bar = $('#bar'), tip = $('#tip');
+  let dragging = false;
+  bar.onpointerdown = (e) => { dragging = true; bar.setPointerCapture(e.pointerId); v.currentTime = barTime(e); };
+  bar.onpointerup = () => { dragging = false; };
+  bar.onpointermove = (e) => {
+    const t = barTime(e);
+    if (dragging) v.currentTime = t;
+    const ch = chapterAt(t);
+    tip.style.display = 'block';
+    tip.textContent = `${fmt(t)}${ch ? `\n${ch.title}` : ''}`;
+    tip.style.whiteSpace = 'pre';
+    tip.style.left = `${e.clientX - bar.getBoundingClientRect().left}px`;
+  };
+  bar.onpointerleave = () => { tip.style.display = 'none'; };
+
+  stage.onpointermove = pokeBar;
+  stage.onclick = (e) => {
+    if (e.target.closest('#ctl')) return;
+    if (!$('#menu').hidden) { $('#menu').hidden = true; return; }
+    togglePlay();
+  };
+  stage.ondblclick = (e) => { if (!e.target.closest('#ctl')) toggleFs(); };
+  v.onplay = v.onpause = pokeBar;
+  v.onloadedmetadata = () => { buildBar(); setQuality(prefs.quality); layout(); v.playbackRate = prefs.speed; };
+  new ResizeObserver(layout).observe(stage);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, select, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    const acts = {
+      ' ': togglePlay, k: togglePlay, K: togglePlay,
+      j: () => seek(v.currentTime - 10), l: () => seek(v.currentTime + 10),
+      ArrowLeft: () => seek(v.currentTime - (e.shiftKey ? 1 : 5)), ArrowRight: () => seek(v.currentTime + (e.shiftKey ? 1 : 5)),
+      ',': () => step(-1), '.': () => step(1), '<': () => cycleSpeed(-1), '>': () => cycleSpeed(1),
+      n: startNote, c: toggleFlow, s: toggleSafe, f: toggleFs, m: () => { v.muted = !v.muted; },
+      h: () => setBar({ auto: 'always', always: 'none', none: 'auto' }[prefs.bar]),
+    };
+    const act = acts[k] || acts[k.toLowerCase()] || (/^[0-9]$/.test(k) ? () => seek((v.duration || 0) * +k / 10) : null);
+    if (!act) return;
+    e.preventDefault();
+    act();
+    pokeBar();
+  });
+
+  addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dragging'); });
+  addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+  addEventListener('drop', (e) => {
+    e.preventDefault();
+    document.body.classList.remove('dragging');
+    const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('video/'));
+    if (!file) return;
+    openFile(file);
+  });
+}
+
+let localVideoUrl = '';
+function openFile(file) {
+  if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+  localVideoUrl = URL.createObjectURL(file);
+  if (!cfg.title) { cfg.title = file.name; renderPage(); }
+  $('#hint').textContent = file.name;
+  loadVideo(localVideoUrl, `review-player:notes:${cfg.id || file.name}`);
+}
+
+function loadVideo(src, key) {
+  v.src = src;
+  noteKey = key;
+  notes = store.get(noteKey, []);
+  renderNotes();
+  buildDanmaku();
+}
+
+function start(config, scriptUrl) {
+  cfg = config || {};
+  base = scriptUrl || location.href;
+  chapters = (cfg.chapters || []).map(([t, title]) => ({ t: typeof t === 'number' ? t : parseTs(t), title }));
+  dmBase = deriveDanmaku();
+  bindUi();
+  renderPage();
+  setView(prefs.view);
+  setBar(prefs.bar);
+  $('#flow').classList.toggle('on', prefs.flow);
+  stage.classList.toggle('show-safe', prefs.safe);
+  $('#safeBtn').classList.toggle('on', prefs.safe);
+  $('#opacity').value = prefs.opacity;
+  $('#flowNotes').checked = prefs.flowNotes;
+  $('#speed').value = prefs.speed;
+  if (cfg.video) loadVideo(resolve(cfg.video), `review-player:notes:${cfg.id || resolve(cfg.video)}`);
+  else $('#hint').textContent = '動画ファイルを選択するか、ドロップしてください';
+  requestAnimationFrame(tick);
+}
+
+// ?c=設定ファイル（window.REVIEW を定義する .js）。file:// でも読めるよう script 要素で読む
+const configPath = new URLSearchParams(location.search).get('c');
+if (configPath) {
+  const s = document.createElement('script');
+  s.src = configPath;
+  s.onload = () => start(window.REVIEW, s.src);
+  s.onerror = () => { start({}); $('#hint').textContent = `設定ファイルを読めません：${configPath}`; };
+  document.head.append(s);
+} else {
+  start({});
+}
+</script>
+</body>
+</html>

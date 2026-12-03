@@ -1,0 +1,10 @@
+video/node_modules/
+video/out/
+video/public/audio/
+video/public/fonts/
+PC-Keyboard04/
+_site/
+__pycache__/
+.DS_Store
+.env
+.env.*

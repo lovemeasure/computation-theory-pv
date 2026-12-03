@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>計算理論 PV 第28版 コメント</title>
+<style>
+  :root {
+    --bg: #0f0f0f; --fg: #f1f1f1; --dim: #aaaaaa; --line: #272727; --chip: #272727; --chip-on: #f1f1f1; --chip-on-fg: #0f0f0f;
+    --accent: #3ea6ff; --red: #ff3b4e;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #ffffff; --fg: #0f0f0f; --dim: #606060; --line: #e5e5e5; --chip: #f2f2f2; --chip-on: #0f0f0f; --chip-on-fg: #ffffff; --accent: #065fd4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  .page { max-width: 1400px; margin: 0 auto; padding: 24px 16px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 1100px) { .page { grid-template-columns: minmax(0, 1fr) 400px; } }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; display: block; }
+  h1 { font-size: 20px; margin: 12px 0 8px; }
+  .channel { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; flex: none; font-size: 15px; }
+  .channel .name { font-weight: 600; }
+  .channel .subs { color: var(--dim); font-size: 12px; }
+  .desc { background: var(--chip); border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 14px; line-height: 1.6; }
+  .desc .meta { font-weight: 600; }
+  .comments-head { display: flex; align-items: baseline; gap: 24px; margin: 24px 0 12px; }
+  .comments-head h2 { font-size: 20px; margin: 0; }
+  .sort { background: none; border: none; color: var(--fg); font: inherit; cursor: pointer; padding: 0; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip { background: var(--chip); color: var(--fg); border: none; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip.on { background: var(--chip-on); color: var(--chip-on-fg); }
+  .c { display: flex; gap: 14px; margin: 18px 0; }
+  .c .avatar { width: 40px; height: 40px; }
+  .reply .avatar { width: 24px; height: 24px; font-size: 11px; }
+  .c .body { min-width: 0; flex: 1; }
+  .c .top { font-size: 13px; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+  .c .author { font-weight: 600; }
+  .c .ago { color: var(--dim); }
+  .c .pin { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+  .c .author.owner { background: var(--chip); border-radius: 10px; padding: 0 8px; }
+  .c .hearted { color: #ff3b4e; }
+  .c .persona { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
+  .c .text { font-size: 14px; line-height: 1.6; margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .c .text a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .c .actions { color: var(--dim); font-size: 12px; margin-top: 6px; display: flex; gap: 16px; }
+  .replies-toggle { color: var(--accent); background: none; border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 0; }
+  .replies { margin-left: 0; }
+  .side h3 { font-size: 16px; margin: 0 0 12px; }
+  .side .stat { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .side .stat span:last-child { color: var(--dim); }
+  .note { color: var(--dim); font-size: 12px; margin-top: 12px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+<p class="note"><strong>制作資料：コメント・投稿者名・いいね数はAIが生成した架空のものです。実際の視聴者の反応ではありません。</strong> コメントは第28版に対するもので、埋め込み動画はYouTube公開版です。</p>
+    <iframe id="v" title="計算理論PV（YouTube公開版）" src="https://www.youtube-nocookie.com/embed/w-qu1TiSrR0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px"></iframe>
+    <h1>計算理論</h1>
+    <div class="channel">
+      <div class="avatar" style="background:#ff3b4e">計</div>
+      <div><div class="name">計算理論PV</div><div class="subs">第28版（4:03）</div></div>
+    </div>
+    <div class="desc"><span class="meta">Sipser『計算理論の基礎』の世界を、4分のPVに。</span><br>BGM："LOGIC MAGIC" Prod.Ucchii0<br>効果音：OtoLogic<br>作成：Claude Opus 5.5 &amp; 愛計</div>
+    <div class="comments-head">
+      <h2 id="count"></h2>
+      <button class="sort" id="sort">並べ替え：評価順</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+  </main>
+  <aside class="side">
+    <h3>ペルソナ別の件数</h3>
+    <div id="stats"></div>
+    <p class="note">コメントは Codex が書いたものです。【画像で視聴】は0.5秒ごとのコマを4枚ずつまとめた画像122枚を見て（5回×5件）、【コードで視聴】は video/src を読んで（3回×5件）書きました。いいね数は Codex の予想です。見たのは 1:13 の差し替え前の第28版です。タイムスタンプを押すと、その時刻へ動画が移動します。</p>
+    <h3 style="margin-top:24px">制作者向けの感想</h3>
+    <div class="note"><b>画像：情報系の学生</b><br>冒頭と終盤の「計算理論」が呼応していて、4分の作品としてまとまって見えます。<br>スタックからテープへの変形、万能TMの入れ子、指数的に増える枝は、概念そのものが見せ場になっていて強いです。<br>一方、細かな説明と図を同時に追う場面が多く、初見では文字を読むか動きを見るか迷いそうです。<br>終盤の問題名の洪水は勢いがありますが、包含図や一覧も続くため、途中にもう一度、大きな図形だけで見せる場面があると緩急が増しそうです。</div>
+    <div class="note"><b>画像：一般の人</b><br>丸と線、スタック、テープがつながって変化する場面は、予備知識がなくても目で追いたくなります。<br>「限界は誕生前に証明された」「解けても、間に合わない」は、一般層にも残る強い言葉です。<br>一方、同値性の変換や帰着は情報が細かく、初見では意味をつかむ前に次へ進みそうです。<br>後半の問題名の大量表示は迫力がありますが、一般層には似た印象が続く可能性があります。<br>画像からは映像の展開に勢いを感じます。音との同期や実際の心地よさまでは判断できません。</div>
+    <div class="note"><b>画像：映像・音楽好き</b><br>図形が別の道具へ変わっていく場面は、知識がなくても続きを見たくなる強さがあります。<br>ハンコの増殖や問題名で画面を埋める演出には、硬い題材の中に可笑しさがあって魅力的です。<br>一方、白背景の前半は説明パネルと図の配置が続き、MV好きには少し教材寄りに映りそうです。<br>小さい字幕と用語の列挙は初見では追いづらく、映像として眺めている人の視線が迷う箇所があります。<br>音との同期は画像では判断できませんが、終盤の巻き戻しとタイトル再登場には締めの説得力があります。</div>
+    <div class="note"><b>画像：エンジニア</b><br>スタックがテープになる流れは、知識がなくても「できることが増える」と感じられる、特に良い場面です。<br>ACCEPTの暴走や「矛盾」の大判表示など、抽象的な話に感情の起伏があるのも強みです。<br>一方、定理の変換手順と細かな説明は情報量が多く、初見では読むか図を見るか迷いそうです。<br>後半の問題名の洪水は迫力がありますが、一覧表示が続く部分は少し単調にも見えます。<br>画像では音ハメの成否までは判断できませんが、色の切り替えと最後の巻き戻しで全編のまとまりを感じました。</div>
+    <div class="note"><b>画像：数学・理論</b><br>スタック→テープ、式→グラフなど、概念のつながりを形の変化で見せる場面が特に魅力的です。  <br>ACCEPTの暴走と「矛盾」は、硬い題材の中で感情が動く、記憶に残る見せ場になっています。  <br>気になるのは情報密度。小さい補足文と大きな図を同時に追わせる場面では、視線の置き場に迷います。  <br>終盤の列挙はやや長く感じますが、巻き戻しから冒頭へ戻る締めは強いです。音との同期や実際の疾走感は、画像だけでは判断できません。</div>
+    <div class="note"><b>コード：情報系の学生</b><br>白→黒と赤→紺の変化で、扱う世界が広がり、深くなる感じが伝わります。<br>スタックからテープへの変形と、最後に全編をテープで巻き戻す構成が特に強いです。<br>一方、字幕も図の変化も追いたくなるため、初見では視線が忙しくなりそうです。<br>終盤は問題名・クラス・懸賞金と見せ場が続き、P対NPそのものより「100万ドル」が印象を持っていく可能性は感じました。</div>
+    <div class="note"><b>コード：一般の人</b><br>機械が限界に当たり、記憶を増やして次の機械になる流れは、専門知識がなくても追える見せ場だと感じました。<br>白地→黒と赤→紺と発光する線という変化も、世界が深まる感覚につながっています。<br>一方、中央の動きと隅の説明を同時に追うのは難しく、特に対角線論法と帰着は、一般層には結論だけが残りそうです。<br>終盤は専門用語が続くため、数独や賞金のように身近なものが出る場面が強く印象に残りそう。最後の巻き戻しと動き続けるターミナルは、締めとして好きです。</div>
+    <div class="note"><b>コード：エンジニア・映像・ボカロ</b><br>図形が次の道具へ変わっていく演出が強く、特にスタックからテープへの移行は印象に残ります。  <br>白・黒赤・紺の変化で、扱う世界が大きくなっていく感覚があります。  <br>一方、中央の動きと隅の説明を同時に追うのは忙しく、初見では読むのを諦める箇所がありそうです。  <br>終盤は問題名と分類が続くため、知らない人には少し単調に感じられるかもしれません。最後の巻き戻しと動き続けるターミナルは、作品全体を結ぶ良い締めです。</div>
+  </aside>
+</div>
+<script>
+const COMMENTS = [{"persona": "画像：情報系の学生", "author": "@単位だけは決定不能【画像で視聴】", "likes": 186, "text": "情報系B3です。授業で見たときはただの丸と矢印だったのに、こう並べられるとめちゃくちゃかっこいいな……。1:04「数えきれないなら」→「積めばいい」が好き。スタックを発明した人の気持ちになった。"}, {"persona": "画像：情報系の学生", "author": "@深夜の実装係【画像で視聴】", "likes": 324, "text": "1:57 Excel、TeX「我々もチューリング完全です」\nへえ〜\n1:59 PowerPoint「私も」\nお前もかよ"}, {"persona": "画像：情報系の学生", "author": "@進路まだ迷ってる【画像で視聴】", "likes": 92, "text": "高2、PとNPって名前しか知らない状態で来ました。正直途中からほぼわからん。でも2:49から枝が増えていくところで「全部試せばいい」が全然よくないのは伝わった。大学の情報系ってこういうこともやるんだ。"}, {"persona": "画像：情報系の学生", "author": "@余白とキーフレーム【画像で視聴】", "likes": 47, "text": "白背景の線画から、黒と赤、最後に紺と金へ変わっていくの好き。特にスタックが倒れてテープになるところ、同じ形を使って次の話に入るのが気持ちいい。ただスマホだと隅の説明はだいぶ厳しそう。読もうとしてる間に次へ行ってしまう。"}, {"persona": "画像：情報系の学生", "author": "@証明の途中でお茶【画像で視聴】", "likes": 138, "text": "停止性問題のくだりが一番好きだった。表の対角線をひっくり返して、自分自身のところで「矛盾」になる流れ、知っててもニヤニヤする。その後の包含図はさすがに一時停止したｗ　これ見て理解できたというより、昔読んでわからなかったSipserをもう一回開きたくなった。"}, {"persona": "画像：一般の人", "author": "@放課後の文系【画像で視聴】", "likes": 186, "text": "計算理論って計算を速くする方法のことかと思ってた。「そもそも解けない」があるの怖い。途中の記号はほぼわからなかったけど、2:23の「コンピュータの限界は、コンピュータ誕生の前に証明された」で急にゾワッとした"}, {"persona": "画像：一般の人", "author": "@進路希望まだ空欄【画像で視聴】", "likes": 92, "text": "1:22 スタックが倒れてテープになるとこ好き。装備を強化して次の敵に挑むゲームみたいで見ちゃった。高校の情報もこういうのやるんですか"}, {"persona": "画像：一般の人", "author": "@月曜から実装修行【画像で視聴】", "likes": 274, "text": "1:57 Excel「自分もチューリング完全です」\nまあわかる\nPowerPoint「自分もです」\nお前も？？？"}, {"persona": "画像：一般の人", "author": "@単位は非決定性【画像で視聴】", "likes": 73, "text": "情報系の学生です。ポンピングでACCEPTが増殖するところ、授業でやった「そこ受理しちゃダメだろ」が映像になってて笑った。ただ初見でこの速さのNFA→DFA→正規表現を追うのはかなり厳しそう。履修後にもう一回来ると楽しさ変わる動画だと思う"}, {"persona": "画像：一般の人", "author": "@夜更かしMV巡回【画像で視聴】", "likes": 48, "text": "白地の図から黒と赤、最後に紺と金になる流れが好み。後半の光るグラフずっと見てられる。でも知らない問題名が並ぶところはちょっと置いていかれたｗ 最後に巻き戻して冒頭の画面へ帰ってくるのは好き"}, {"persona": "画像：映像・音楽好き", "author": "@keyframe_24【画像で視聴】", "likes": 87, "text": "1:22 スタックを倒してそのままテープにするの好き。こういう「さっきまで別の物だった図形が次の場面の主役になる」映像ずっと見てたい"}, {"persona": "画像：映像・音楽好き", "author": "@ねぎ塩ポテト【画像で視聴】", "likes": 164, "text": "計算理論ぜんぜん知らんけど、ACCEPTのハンコが増えすぎて画面埋まるところ笑った。合格いっぱいで良かったねと思ったら全然良くなさそう"}, {"persona": "画像：映像・音楽好き", "author": "@深夜のコンポジット【画像で視聴】", "likes": 31, "text": "紺色になってからの光る線めっちゃ好み。白背景のところはちょっと授業のスライド感あって流し見してたけど、2:49の枝が増えるあたりで画面に戻ってきた"}, {"persona": "画像：映像・音楽好き", "author": "@単位ください情報科【画像で視聴】", "likes": 126, "text": "授業で苦しんだやつらが全部かっこいい名前付きで登場してくるの、敵幹部紹介みたいで複雑な気持ちになる。ポンピング補題お前そんな華のあるやつだったか"}, {"persona": "画像：映像・音楽好き", "author": "@余白とベース【画像で視聴】", "likes": 73, "text": "最後の巻き戻しから冒頭のタイトルに帰ってくるの気持ちいい。途中の小さい文字はほぼ追えなかったので、図形だけ眺める周と止めて読む周が必要そう。とりあえず百万ドルは読めた"}, {"persona": "画像：エンジニア", "author": "@単位は非決定的【画像で視聴】", "likes": 186, "text": "情報系の学部生です。授業ではあんなに嫌だったポンピング補題が、ACCEPT乱発する迷惑装置になってて笑った。1:03 あたり、もうやめてくれ、そいつは数えられないんだ"}, {"persona": "画像：エンジニア", "author": "@深夜のバックエンド屋【画像で視聴】", "likes": 324, "text": "2:20 バグを1つ残らず見つける検査器「不可能」\n仕事終わりにYouTube開いてまで現実を突きつけられるとは思わなかった"}, {"persona": "画像：エンジニア", "author": "@放課後の素数【画像で視聴】", "likes": 92, "text": "高校生だけど、スタックを倒したらテープになるところ好き。さっきまでの道具を改造して次に進む感じがある。対角線のところからは正直置いていかれたけど、大学でこういうの勉強するのかと思うと楽しみ。"}, {"persona": "画像：エンジニア", "author": "@カットを割る人【画像で視聴】", "likes": 47, "text": "白地のオートマトン→黒赤の停止性問題→紺と金の計算量、って色が変わるだけで章が変わったのわかるの良い。ただスマホだと角の説明はほぼ読めなさそう。中央の図を追ってると次の場面になってるので、知ってる人ほど楽しめる映像だと思った。"}, {"persona": "画像：エンジニア", "author": "@積読とコーヒー【画像で視聴】", "likes": 138, "text": "Excelまでは「へえ」だったのに、マインスイーパーとかカードゲームまで出てきて「何でもありかよ」ってなった。チューリング完全が何なのかはまだ怪しい。最後の「この計算はまだ止まらない」はなんか好き。"}, {"persona": "画像：数学・理論", "author": "@余りはゼロ【画像で視聴】", "likes": 143, "text": "情報系の学部生です。0:34 の「110＝6」を見て、授業で描かされた丸と矢印だ……となった。あいつら、こんなにかっこよくなれたのか。知ってる内容が次々出てくるの楽しい。"}, {"persona": "画像：数学・理論", "author": "@鳩にも部屋を【画像で視聴】", "likes": 287, "text": "1:01 あたりから不正な文字列にACCEPTを乱発するの笑った。ポンピング補題でこんな治安の悪い画面になることあるんだ。「数えきれないなら積めばいい」への流れも好き。"}, {"persona": "画像：数学・理論", "author": "@停止するまで帰れません【画像で視聴】", "likes": 46, "text": "計算理論やってる側としてはかなり嬉しい動画。ただ、左上の説明まで追うと忙しすぎる。既習者は図を見ればわかるし、初見の人はあの時間では読めないので、文字を載せたぶん画面が窮屈になってる場面はあると思う。3SATからクリークを作るところは、図そのものが主役になってて良かった。"}, {"persona": "画像：数学・理論", "author": "@週末だけPython【画像で視聴】", "likes": 204, "text": "1:57 Python、C、JS「うんうん」\nExcel「まあ聞いたことある」\nPowerPoint「お前もそっち側なの？？？」\n万能TMの入れ子は途中で見失ったけど、自分が普段使ってるものまで同じ話につながってるのはわくわくする。"}, {"persona": "画像：数学・理論", "author": "@線画MVを浴びたい【画像で視聴】", "likes": 91, "text": "数学好きだけど計算理論は未履修。スタックが倒れてテープになる1:22がいちばん好き。道具の形が変わるだけで「もっと強いものが来る」感じが出るのいいな。後半の問題名ラッシュは少し似た画が続くけど、最後に巻き戻って冒頭のコードに帰るので一本見た満足感がある。"}, {"persona": "コード：情報系の学生", "author": "@単位は非決定性【コードで視聴】", "likes": 186, "text": "1:22 スタックが倒れてそのままテープになるの好きすぎる。授業で別々に覚えた機械が、ここだと進化形態みたいにつながってて熱い。ポンピング補題で単位落とした記憶まで蘇った。"}, {"persona": "コード：情報系の学生", "author": "@深夜のデバッガ【コードで視聴】", "likes": 243, "text": "「無限ループを必ず見つけるツール」不可能\n「バグを1つ残らず見つける検査器」不可能\n仕事終わりに見たら急に刺してきて草。「必ず」が重いんだよな……"}, {"persona": "コード：情報系の学生", "author": "@対角線を引く係【コードで視聴】", "likes": 97, "text": "2:15 「矛盾」をこんな必殺技みたいに出されると笑うし普通にかっこいい。対角線を反転させてDを作るところ、知ってるとめちゃくちゃ楽しいけど、初見であの速さについていくのは厳しそう。自分はそこだけ戻した。"}, {"persona": "コード：情報系の学生", "author": "@進路希望まだ白紙【コードで視聴】", "likes": 64, "text": "高校生です。数独から急に論理式になって、さらに点と線になるところで置いていかれた。でも同じ点が色変わったり道になったりする後半はずっと見てられる。情報系ってアプリ作る以外にもこういうことやるんだ。"}, {"persona": "コード：情報系の学生", "author": "@間奏で生きてる【コードで視聴】", "likes": 132, "text": "曲目当てで来たけど3:47からの巻き戻し良い……ここまで出てきたものが全部テープに載って帰っていくの気持ちいい。最後に最初のターミナルがまだ動いてるのも好き。用語はほぼわからんかったけど「この計算はまだ止まらない」は残った。"}, {"persona": "コード：一般の人", "author": "@放課後の炭酸水【コードで視聴】", "likes": 87, "text": "高2です。計算理論ってひたすら難しい計算する分野だと思ってた。「計算できないものは、あるか？」でちょっと興味出たけど、途中から完全に置いていかれた笑　でも情報系の大学で何やるのか調べたくなった。"}, {"persona": "コード：一般の人", "author": "@夜更かしMV巡回【コードで視聴】", "likes": 143, "text": "1:05 あたりの「数えきれないなら 積めばいい」好き。そのあと積んだやつが横に倒れてテープになるのも気持ちいい。何の機械なのかはわかってないけど、装備が増えて強くなってる感じは伝わった"}, {"persona": "コード：一般の人", "author": "@月曜からデバッグ【コードで視聴】", "likes": 112, "text": "「バグを1つ残らず見つける検査器」に不可能って出るところ、仕事でコード書いてる身としては複雑な気持ちになるｗ\nただ、表の対角線を逆にして「矛盾」に行くところは速くて追えなかった。そこだけ一時停止して見直した。"}, {"persona": "コード：一般の人", "author": "@単位ほしい情報学生【コードで視聴】", "likes": 76, "text": "正規表現→NFA→DFA→正規表現が一周して「正規言語」になるとこ、授業で別々に習ったものがつながる感じして良い。\n後半のNP完全ラッシュは知ってる名前が出るたび楽しいけど、初見の人にはだいぶ呪文だと思うｗ"}, {"persona": "コード：一般の人", "author": "@通勤中のねこ【コードで視聴】", "likes": 59, "text": "文系会社員、数独が出てきてようやく知ってるもの来た！と思ったらまた知らない世界に連れていかれた。\n最後に全部巻き戻って最初の画面に帰ってくるのいいね。「この計算はまだ止まらない」って、まだ裏で動いてるのか……と妙に余韻が残る。"}, {"persona": "コード：エンジニア・映像・ボカロ", "author": "@単位が停止しない【コードで視聴】", "likes": 183, "text": "情報系2年です。授業で苦しんだポンピング補題が、誤ったACCEPTを量産して画面ごと割れる必殺技になってて笑った。試験中にもこの映像を思い出せるといいんですが。"}, {"persona": "コード：エンジニア・映像・ボカロ", "author": "@余白とキーフレーム【コードで視聴】", "likes": 96, "text": "1:22 あたり、スタックがぱたっと倒れて、そのまま横に伸びてテープになるところ好きすぎる。ちょっと跳ねるのも良い。白い画面でここまで見せてから黒と赤に切り替えるの、映像作る側として悔しい。"}, {"persona": "コード：エンジニア・映像・ボカロ", "author": "@本番だけで落ちる【コードで視聴】", "likes": 327, "text": "「バグを1つ残らず見つける検査器」不可能\nぼく「ですよね」\n上司にもこの辺だけ見てほしい"}, {"persona": "コード：エンジニア・映像・ボカロ", "author": "@放課後プレイリスト【コードで視聴】", "likes": 74, "text": "普段ボカロMVばっか見てる高校生だけど、機械の中にまた機械があって延々潜っていくところで持ってかれた。正直、後半のPとかNPとかの違いはわからんかった。隅の説明を読んでると真ん中の動きを見逃すので、もう一周します。"}, {"persona": "コード：エンジニア・映像・ボカロ", "author": "@ぬるい麦茶【コードで視聴】", "likes": 121, "text": "途中から知らない単語が多すぎて若干置いていかれたけど、3:47 から全部巻き戻って冒頭につながるのは気持ちよかった。「この計算はまだ止まらない」で、最初のターミナルがまだ動いてるのちょっと怖い。かっこいいけど怖い。"}];
+const COLORS = ['#e8453c', '#f29b2a', '#3cb371', '#3ea6ff', '#a66cff', '#ff6fae', '#20b2aa', '#8d6e63', '#607d8b', '#c0ca33'];
+const color = (s) => COLORS[[...s].reduce((a, ch) => a + ch.codePointAt(0), 0) % COLORS.length];
+const initial = (a) => [...a.replace(/^@/, '')][0].toUpperCase();
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const v = document.getElementById('v');
+const jump = (seconds) => { v.src = 'https://www.youtube-nocookie.com/embed/w-qu1TiSrR0?start=' + Math.floor(seconds) + '&autoplay=1'; };
+// timestamps like 1:28 become links that seek the video
+const linkify = (t) => esc(t).replace(/(^|[^\d:])(\d{1,2}):([0-5]\d)(?!\d)/g, (m, pre, mm, ss) => `${pre}<a data-t="${+mm * 60 + +ss}">${mm}:${ss}</a>`);
+const likes = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + '千' : String(n));
+let sortBy = 'likes';
+let filter = null;
+const personas = [...new Set(COMMENTS.map((c) => c.persona))];
+
+const one = (c, reply) => `
+  <div class="c ${reply ? 'reply' : ''}">
+    <div class="avatar" style="background:${color(c.author)}">${esc(initial(c.author))}</div>
+    <div class="body">
+      ${c.pinned ? '<div class="pin">📌 計算理論PV によって固定されています</div>' : ''}
+      <div class="top"><span class="author ${c.is_author ? 'owner' : ''}">${esc(c.author)}${c.is_author ? ' ✓' : ''}</span><span class="ago">${esc(c.time_ago || '')}</span><span class="persona">${esc(c.persona || '')}</span></div>
+      <div class="text">${linkify(c.text || '')}</div>
+      <div class="actions"><span>👍 ${likes(c.likes || 0)}</span><span>👎</span>${c.hearted ? '<span class="hearted">❤ 作成者</span>' : ''}<span>返信</span></div>
+    </div>
+  </div>`;
+
+function render() {
+  let list = COMMENTS.map((c, i) => ({...c, i}));
+  if (filter) list = list.filter((c) => c.persona === filter || (c.replies || []).some((r) => r.persona === filter));
+  list.sort(sortBy === 'likes' ? (a, b) => (b.likes || 0) - (a.likes || 0) : (a, b) => a.i - b.i);
+  // the pinned comment always comes first, as on YouTube
+  list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  const total = COMMENTS.reduce((a, c) => a + 1 + (c.replies || []).length, 0);
+  document.getElementById('count').textContent = `${total} 件のコメント`;
+  document.getElementById('list').innerHTML = list.map((c) => {
+    const reps = c.replies || [];
+    return `<div>${one(c, false)}${reps.length ? `<div style="margin-left:54px"><button class="replies-toggle" data-i="${c.i}">▼ ${reps.length} 件の返信</button><div class="replies" id="r${c.i}" hidden>${reps.map((r) => one(r, true)).join('')}</div></div>` : ''}</div>`;
+  }).join('');
+  document.getElementById('chips').innerHTML = [`<button class="chip ${filter ? '' : 'on'}" data-p="">すべて</button>`, ...personas.map((p) => `<button class="chip ${filter === p ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`)].join('');
+}
+document.getElementById('stats').innerHTML = personas.map((p) => `<div class="stat"><span>${esc(p)}</span><span>${COMMENTS.filter((c) => c.persona === p).length + COMMENTS.reduce((a, c) => a + (c.replies || []).filter((r) => r.persona === p).length, 0)} 件</span></div>`).join('');
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t.dataset.t) { jump(+t.dataset.t); window.scrollTo({top: 0, behavior: 'smooth'}); }
+  else if (t.classList.contains('replies-toggle')) { const r = document.getElementById('r' + t.dataset.i); r.hidden = !r.hidden; t.textContent = (r.hidden ? '▼ ' : '▲ ') + t.textContent.slice(2); }
+  else if (t.classList.contains('chip')) { filter = t.dataset.p || null; render(); }
+  else if (t.id === 'sort') { sortBy = sortBy === 'likes' ? 'new' : 'likes'; t.textContent = '並べ替え：' + (sortBy === 'likes' ? '評価順' : 'ペルソナ順'); render(); }
+});
+render();
+</script>
+</body>
+</html>
