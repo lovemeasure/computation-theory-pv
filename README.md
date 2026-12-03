@@ -3,6 +3,10 @@
 Sipser『計算理論の基礎』をもとにした、4分の計算理論PVです。
 有限オートマトンからチューリングマシン、停止性問題、P vs NPまで。図形・文字・アニメーションをRemotionで作っています。
 
+[![計算理論PVをYouTubeで再生](https://i.ytimg.com/vi/w-qu1TiSrR0/maxresdefault.jpg)](https://www.youtube.com/watch?v=w-qu1TiSrR0)
+
+画像をクリックするとYouTubeで再生できます（4:03）。
+
 - [YouTubeで見る](https://www.youtube.com/watch?v=w-qu1TiSrR0)
 - [ニコニコ動画で見る](https://www.nicovideo.jp/watch/sm46983971)
 - [動画ページとチャプター](docs/review/v29/index.html)
